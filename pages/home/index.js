@@ -1,0 +1,52 @@
+const themes = require("../../data/themes.js");
+const { getBaseUrl } = require("../../utils/auth.js");
+
+const QUICK_ENTRIES = [
+  { key: "director", title: "拍摄导演", desc: "聊几句就出方案", path: "/director", badge: "AI" },
+  { key: "discover", title: "光影画册", desc: "挑一组主题与灯位", path: "/discover" },
+  { key: "preview", title: "AI 写真", desc: "上传参考照生成四镜", path: "/preview", badge: "AI" },
+  { key: "archive", title: "我的暗房", desc: "相册 · 回执 · 售后", path: "/archive" },
+];
+
+Page({
+  data: {
+    quickEntries: QUICK_ENTRIES,
+    themes: [],
+  },
+
+  onLoad() {
+    this.refreshThemes();
+  },
+
+  onShow() {
+    this.refreshThemes();
+  },
+
+  refreshThemes() {
+    const base = getBaseUrl();
+    this.setData({
+      themes: themes.map((t) => ({
+        ...t,
+        cover: `${base}/images/theme-${t.id}.jpg`,
+      })),
+    });
+  },
+
+  openH5(event) {
+    const path = event.currentTarget.dataset.path || "/discover";
+    wx.navigateTo({
+      url: `/pages/webview/index?path=${encodeURIComponent(path)}`,
+    });
+  },
+
+  goMessages() {
+    wx.switchTab({ url: "/pages/messages/index" });
+  },
+
+  onShareAppMessage() {
+    return {
+      title: "拾光照相馆 · 先保证像你，再把你拍得更好看",
+      path: "/pages/home/index",
+    };
+  },
+});

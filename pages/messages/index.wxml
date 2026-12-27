@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="intro-card">
+    <text class="intro-title">订阅消息提醒</text>
+    <text class="intro-desc">订阅后，你会在微信「服务通知」收到一次性提醒：预约状态变化、AI 写真生成完成、售后工单回复。每次授权可接收对应的一条通知，可随时重新订阅。</text>
+    <text class="intro-meta">已配置模板 {{configuredCount}} / {{templates.length}}</text>
+  </view>
+
+  <view class="tpl-list">
+    <view class="tpl-card" wx:for="{{templates}}" wx:key="key">
+      <view class="tpl-head">
+        <text class="tpl-title">{{item.title}}</text>
+        <text class="tpl-status {{item.configured ? 'on' : 'off'}}">{{item.configured ? '已配置' : '待配置'}}</text>
+      </view>
+      <text class="tpl-desc">{{item.desc}}</text>
+      <view class="tpl-foot">
+        <text class="tpl-accepted" wx:if="{{item.subscribed}}">已授权过此提醒</text>
+        <text class="tpl-accepted muted" wx:else>尚未订阅</text>
+        <button
+          class="tpl-btn {{item.configured ? '' : 'disabled'}}"
+          size="mini"
+          disabled="{{!item.configured || busyKey === item.key}}"
+          data-key="{{item.key}}"
+          bindtap="subscribeOne"
+        >{{busyKey === item.key ? '请求中…' : '订阅此提醒'}}</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="actions">
+    <button class="primary-btn" disabled="{{configuredCount === 0 || busyKey === 'all'}}" bindtap="subscribeAll">
+      {{busyKey === 'all' ? '请求中…' : '一键订阅全部已配置提醒'}}
+    </button>
+    <text class="hint" wx:if="{{configuredCount === 0}}">当前为占位配置：请到微信公众平台申请订阅消息模板后，把模板 ID 填入 miniprogram/config.js 的 SUBSCRIBE_TEMPLATES，并在服务端 .env 配置 WECHAT_MINI_TMPL_*。</text>
+    <text class="hint" wx:else>服务端需同时配置 WECHAT_MINI_TMPL_ORDER_STATUS / WECHAT_MINI_TMPL_AI_COMPLETE / WECHAT_MINI_TMPL_SUPPORT_REPLY 才会真正下发通知。</text>
+  </view>
+
+  <view class="links">
+    <view class="link-row" data-path="/archive" bindtap="openH5">
+      <text>查看我的预约单与售后工单</text>
+      <text class="link-arrow">›</text>
+    </view>
+    <view class="link-row" data-path="/legal/privacy" bindtap="openH5">
+      <text>隐私政策与订阅消息说明</text>
+      <text class="link-arrow">›</text>
+    </view>
+  </view>
+</view>

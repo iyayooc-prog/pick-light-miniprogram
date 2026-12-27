@@ -1,4 +1,5 @@
 const config = require("../../config.js");
+const { getBaseUrl, ensureSessionToken } = require("../../utils/auth.js");
 
 const ROUTE_TITLES = {
   "/": "拾光照相馆",
@@ -29,15 +30,6 @@ function stripTrailingSlash(url) {
   return String(url || "").replace(/\/$/, "");
 }
 
-function resolveBaseUrl() {
-  let envVersion = "release";
-  try {
-    envVersion = wx.getAccountInfoSync().miniProgram.envVersion || "release";
-  } catch (e) {
-    envVersion = "release";
-  }
-  return stripTrailingSlash(envVersion === "develop" ? config.DEV_H5_BASE_URL : config.H5_BASE_URL);
-}
 
 function resolveEntryPath(options) {
   const raw = decodeURIComponent((options && options.path) || "/");
@@ -62,7 +54,7 @@ Page({
 
   onLoad(options) {
     this.entryPath = resolveEntryPath(options || {});
-    this.baseUrl = resolveBaseUrl();
+    this.baseUrl = getBaseUrl();
     applyNavigationTitle(this.entryPath);
     try {
       // 打开右上角「转发给朋友 / 分享到朋友圈」菜单
@@ -102,44 +94,14 @@ Page({
         loadError: false,
       });
     };
-    // 登录桥整体 6 秒兜底：超时/失败时匿名加载 H5，由 H5 走既有登录或匿名能力
-    const fallback = () => finish(null);
-    this._timer = setTimeout(fallback, 6000);
-
-    if (
-      config.ENABLE_WECHAT_LOGIN_BRIDGE === false ||
-      typeof wx.login !== "function" ||
-      typeof wx.request !== "function"
-    ) {
-      fallback();
+    // 登录桥整体 6 秒兜底：复用本地会话或 wx.login 换 token；失败时匿名加载 H5
+    if (config.ENABLE_WECHAT_LOGIN_BRIDGE === false) {
+      this._timer = setTimeout(() => finish(null), 0);
       return;
     }
-
-    wx.login({
-      success: (loginRes) => {
-        const code = loginRes && loginRes.code;
-        if (!code) {
-          fallback();
-          return;
-        }
-        wx.request({
-          url: `${this.baseUrl}/api/auth/wechat-mini/exchange`,
-          method: "POST",
-          timeout: 5000,
-          header: { "content-type": "application/json" },
-          data: { code },
-          success: (res) => {
-            const token =
-              res && res.statusCode === 200 && res.data && typeof res.data.token === "string"
-                ? res.data.token
-                : null;
-            finish(token);
-          },
-          fail: fallback,
-        });
-      },
-      fail: fallback,
-    });
+    ensureSessionToken({ timeoutMs: 6000 })
+      .then((token) => finish(token || null))
+      .catch(() => finish(null));
   },
 
   onWebViewLoad() {
@@ -173,7 +135,7 @@ Page({
     return {
       title: `${titleForPath(path)} · 拾光照相馆`,
       query: `path=${encodeURIComponent(path)}`,
-      imageUrl: `${resolveBaseUrl()}${config.SHARE_IMAGE_PATH || "/images/share-cover.jpg"}`,
+      imageUrl: `${getBaseUrl()}${config.SHARE_IMAGE_PATH || "/images/share-cover.jpg"}`,
     };
   },
 

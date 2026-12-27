@@ -35,6 +35,30 @@
 
 H5 侧通过 `postToMiniProgram(payload)` 发送（`window.wx.miniProgram.postMessage` 或 `window.parent.postMessage`），在普通浏览器中为安全空操作。运行环境通过 `<html data-runtime="miniprogram|wechat_h5|mobile_web|desktop_web">` 标记。
 
+## tabBar 与原生页面结构
+
+```
+tabBar（原生）
+├── 首页 pages/home/index       品牌头图 + 快捷入口（导演/画册/AI 写真/暗房）+ 主题灵感卡
+│      └─ 点击任意入口 → navigateTo pages/webview/index?path=<白名单路由>
+├── 消息 pages/messages/index   订阅消息授权中心（逐项/一键订阅、已授权状态、模板配置提示）
+└── 我的 pages/mine/index       微信登录/退出、内容入口、订阅设置、原生客服、隐私政策/协议
+```
+
+- 原生页面不加载 H5，秒开；H5 能力统一由 `pages/webview` 承载并按 `ALLOWED_PATHS` 白名单限制可直达路由。
+- 登录态由 `utils/auth.js` 统一维护（storage key `pl_session_token`）：原生页与 web-view 共用同一 token，web-view 打开时以 `#mp_token=` 注入 H5，避免重复 `wx.login`。
+
+## 订阅消息（一次性订阅）
+
+1. 在微信公众平台 → 功能 → 订阅消息 → 申请模板（建议 3 个：预约进度、AI 出片完成、售后回复），把模板 ID 填入 `config.js` 的 `SUBSCRIBE_TEMPLATES[].id`。
+2. 主仓 `.env` 同步填写 `WECHAT_MINI_TMPL_ORDER_STATUS`、`WECHAT_MINI_TMPL_AI_COMPLETE`、`WECHAT_MINI_TMPL_SUPPORT_REPLY`（可选 `WECHAT_MINI_STATE=formal|trial|developer`）。
+3. 用户在原生「消息」页点击订阅 → `wx.requestSubscribeMessage` 授权 → 对应业务节点触发时，主仓 `server/_core/wechatMiniNotify.ts` 调 `cgi-bin/message/subscribe/send` 下发：
+   - 后台推进预约单状态 → 订单归属人（仅小程序来源用户）
+   - AI 异步出片完成 → 发起任务用户
+   - 后台回复/解决/关闭工单 → 工单归属人
+4. 模板字段默认按 `thing1 / phrase2 / time3` 组装；若申请的模板字段不同，改 `wechatMiniNotify.ts` 中的 `build*TemplateData` 即可。未配置模板或用户非小程序来源时静默跳过，不影响主流程。
+5. 一次性订阅每次授权接收 1 条对应模板通知；用户可在消息页重新订阅。
+
 ## 登录桥（wx.login → 第一方会话 token）
 
 1. 壳在 `onLoad` 调 `wx.login` 拿 `code`，`wx.request` POST `${H5_BASE_URL}/api/auth/wechat-mini/exchange`，请求体 `{ code }`。

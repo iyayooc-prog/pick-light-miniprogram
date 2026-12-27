@@ -1,0 +1,63 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-brand">
+      <view class="seal">拾</view>
+      <view class="hero-titles">
+        <text class="hero-title">拾光照相馆</text>
+        <text class="hero-subtitle">先保证像你，再把你拍得更好看</text>
+      </view>
+    </view>
+    <view class="hero-cta" data-path="/director" bindtap="openH5">
+      <text class="hero-cta-title">开始一次 AI 写真</text>
+      <text class="hero-cta-desc">拍摄导演 · 光影方案 · AI 四镜生成</text>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">快捷入口</text>
+      <text class="section-link" bindtap="goMessages">订阅提醒 ›</text>
+    </view>
+    <view class="quick-grid">
+      <view
+        wx:for="{{quickEntries}}"
+        wx:key="key"
+        class="quick-card"
+        data-path="{{item.path}}"
+        bindtap="openH5"
+        hover-class="card-hover"
+      >
+        <view class="quick-badge" wx:if="{{item.badge}}">{{item.badge}}</view>
+        <text class="quick-title">{{item.title}}</text>
+        <text class="quick-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section">
+    <view class="section-head">
+      <text class="section-title">主题灵感</text>
+      <text class="section-link" data-path="/discover" bindtap="openH5">全部主题 ›</text>
+    </view>
+    <view class="theme-grid">
+      <view
+        wx:for="{{themes}}"
+        wx:key="id"
+        class="theme-card"
+        data-path="/discover"
+        bindtap="openH5"
+        hover-class="card-hover"
+      >
+        <image class="theme-cover" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+        <view class="theme-meta">
+          <text class="theme-title">{{item.title}}</text>
+          <text class="theme-desc">{{item.subtitle}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="footer-tip">
+    <text>AI 生成内容均标注「AI 生成」并附带合规元数据；本地预览照片不出本机。</text>
+  </view>
+</view>

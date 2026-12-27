@@ -1,0 +1,61 @@
+<view class="page">
+  <view class="profile">
+    <view class="avatar">拾</view>
+    <view class="profile-info">
+      <text class="profile-name">{{loggedIn ? '微信小程序用户' : '未登录'}}</text>
+      <text class="profile-desc">{{loggedIn ? '已通过微信会话登录，可在小程序与 H5 间保持登录态' : '登录后可同步预约单、售后工单与 AI 成片记录'}}</text>
+    </view>
+  </view>
+
+  <view class="profile-actions">
+    <button
+      wx:if="{{!loggedIn}}"
+      class="primary-btn"
+      loading="{{loggingIn}}"
+      disabled="{{loggingIn}}"
+      bindtap="login"
+    >{{loggingIn ? '登录中…' : '微信一键登录'}}</button>
+    <button wx:else class="ghost-btn" bindtap="logout">退出登录</button>
+  </view>
+
+  <view class="group">
+    <view class="group-title">我的内容</view>
+    <view class="row" data-path="/archive" bindtap="openH5">
+      <text class="row-label">暗房相册与 AI 成片</text>
+      <text class="row-arrow">›</text>
+    </view>
+    <view class="row" data-path="/archive" bindtap="openH5">
+      <text class="row-label">预约单与售后工单</text>
+      <text class="row-arrow">›</text>
+    </view>
+    <view class="row" data-path="/director" bindtap="openH5">
+      <text class="row-label">拍摄导演与方案</text>
+      <text class="row-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="group">
+    <view class="group-title">设置与帮助</view>
+    <view class="row" bindtap="goMessages">
+      <text class="row-label">订阅消息提醒</text>
+      <text class="row-arrow">›</text>
+    </view>
+    <button class="row row-btn" open-type="contact">
+      <text class="row-label">联系客服</text>
+      <text class="row-arrow">›</text>
+    </button>
+    <view class="row" data-path="/legal/privacy" bindtap="openH5">
+      <text class="row-label">隐私政策</text>
+      <text class="row-arrow">›</text>
+    </view>
+    <view class="row" data-path="/legal/terms" bindtap="openH5">
+      <text class="row-label">用户协议</text>
+      <text class="row-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="footnote">
+    <text>拾光照相馆小程序 v1.0.0</text>
+    <text>AI 生成内容已按《人工智能生成合成内容标识办法》添加显式标识与隐式元数据。</text>
+  </view>
+</view>

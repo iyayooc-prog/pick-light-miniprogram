@@ -1,0 +1,135 @@
+.page {
+  min-height: 100vh;
+  background: #f7f6f3;
+  padding: 28rpx 28rpx 60rpx;
+  box-sizing: border-box;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 22rpx;
+  background: #0f0f10;
+  color: #fff;
+  border-radius: 32rpx;
+  padding: 32rpx 28rpx;
+}
+
+.avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: #8f2523;
+  color: #fff;
+  font-size: 40rpx;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.profile-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-name {
+  font-size: 32rpx;
+  font-weight: 600;
+}
+
+.profile-desc {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.profile-actions {
+  margin-top: 24rpx;
+}
+
+.primary-btn {
+  height: 86rpx;
+  line-height: 86rpx;
+  border-radius: 999rpx;
+  background: #8f2523;
+  color: #fff;
+  font-size: 27rpx;
+  font-weight: 600;
+}
+
+.ghost-btn {
+  height: 80rpx;
+  line-height: 80rpx;
+  border-radius: 999rpx;
+  background: #fff;
+  color: #525257;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+.group {
+  margin-top: 28rpx;
+  background: #fff;
+  border-radius: 28rpx;
+  overflow: hidden;
+  box-shadow: 0 12rpx 30rpx -20rpx rgba(15, 15, 16, 0.16);
+}
+
+.group-title {
+  padding: 24rpx 28rpx 8rpx;
+  font-size: 22rpx;
+  color: #8a8a90;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 28rpx;
+  border-bottom: 1rpx solid rgba(15, 15, 16, 0.06);
+}
+
+.row:last-child {
+  border-bottom: 0;
+}
+
+.row-btn {
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  border-radius: 0;
+  font-size: 28rpx;
+  line-height: normal;
+  text-align: left;
+  padding: 30rpx 28rpx;
+  box-sizing: border-box;
+}
+
+.row-btn::after {
+  border: 0;
+}
+
+.row-label {
+  font-size: 28rpx;
+  color: #0f0f10;
+}
+
+.row-arrow {
+  font-size: 30rpx;
+  color: #8a8a90;
+}
+
+.footnote {
+  margin-top: 40rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  text-align: center;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #8a8a90;
+}
