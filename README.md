@@ -50,6 +50,22 @@ H5 侧通过 `postToMiniProgram(payload)` 发送（`window.wx.miniProgram.postMe
 - 主仓 `client/src/utils/saveImage.ts` 检测到小程序环境时返回 `manual_required`，并在页面注入「长按图片保存到相册」浮层（`client/src/utils/miniProgramSave.ts`）：单张显示 1 图、批量导出追加为网格，用户长按图片选择「保存图片」即可入相册。
 - 浮层中的图片仍是已打标的导出图：右下角「AI 生成」显式角标 + PNG iTXt / JPEG COM 隐式 `AIGC` 元数据，与 H5 下载文件一致。
 
+## 功能页能力对齐（微信 WebView 限制处理）
+
+微信小程序 `<web-view>` 无法使用浏览器下载、`navigator.share`、`window.open/_blank`，剪贴板也可能受限。H5 各功能页已按小程序能力对齐：
+
+| 能力 | 浏览器（桌面/移动/微信 H5） | 小程序 WebView |
+|---|---|---|
+| 图片导出（AI 成片/海报/参考帧/本命光影） | 系统分享或下载 | 长按图片保存到相册浮层（`miniProgramSave.ts`），图片仍含「AI 生成」角标 + 隐式元数据 |
+| 文本导出（预约回执/预约单/拍摄方案/导演分镜脚本） | 下载 .txt / .md | 长按全选复制浮层（`platformCompat.ts` → `exportTextFile`） |
+| 复制文本（分享口令/提示词/预约码等 15 处） | Clipboard API | Clipboard API → `execCommand("copy")` → 长按全选复制弹层三级降级 |
+| 法务页链接 | 新窗口打开 | 同页打开（`target` 自适应），法务页有返回入口 |
+| 导航标题 / 转发 | 浏览器标签 / 系统分享 | 壳按路由映射 `wx.setNavigationBarTitle`；`wx.showShareMenu` 开启转发与朋友圈，`onShareAppMessage` / `onShareTimeline` 携带当前路由与封面 |
+| 登录 | OAuth Cookie 或会话镜像 | `wx.login` → `/api/auth/wechat-mini/exchange` → `#mp_token=` 注入（失败匿名降级） |
+| 加载与失败 | SPA 内状态 | 壳加载态 + 6 秒超时降级 + 加载失败兜底与重试 |
+
+仍属浏览器专属且仅在小程序外可用的行为：新窗口打开（已按上表收敛）、浏览器文件下载（已改为长按保存/复制）。
+
 ## 上线注意（国内合规）
 
 - **域名与备案**：H5 域名必须完成 ICP 备案；小程序需完成小程序备案（2023-09 起强制）。

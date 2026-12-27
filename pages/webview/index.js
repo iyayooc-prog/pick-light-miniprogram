@@ -1,5 +1,30 @@
 const config = require("../../config.js");
 
+const ROUTE_TITLES = {
+  "/": "拾光照相馆",
+  "/discover": "主题发现",
+  "/gallery": "灵感成片",
+  "/director": "拍摄导演助手",
+  "/studio": "试光影工作台",
+  "/preview": "影调与 AI 写真",
+  "/archive": "我的暗房相册",
+  "/legal/privacy": "隐私政策",
+  "/legal/terms": "用户协议",
+};
+
+function titleForPath(path) {
+  const clean = String(path || "/").split("?")[0];
+  return ROUTE_TITLES[clean] || "拾光照相馆";
+}
+
+function applyNavigationTitle(path) {
+  try {
+    wx.setNavigationBarTitle({ title: titleForPath(path) });
+  } catch (e) {
+    // ignore
+  }
+}
+
 function stripTrailingSlash(url) {
   return String(url || "").replace(/\/$/, "");
 }
@@ -38,7 +63,20 @@ Page({
   onLoad(options) {
     this.entryPath = resolveEntryPath(options || {});
     this.baseUrl = resolveBaseUrl();
+    applyNavigationTitle(this.entryPath);
+    try {
+      // 打开右上角「转发给朋友 / 分享到朋友圈」菜单
+      wx.showShareMenu({
+        withShareTicket: false,
+        menus: ["shareAppMessage", "shareTimeline"],
+      });
+    } catch (e) {
+      // ignore
+    }
     this.startLoad();
+  },
+  onShow() {
+    applyNavigationTitle(this.currentH5Path || this.entryPath);
   },
 
   onUnload() {
@@ -117,11 +155,11 @@ Page({
     const last = list[list.length - 1];
     if (!last || !last.type) return;
     // H5 桥接消息协议（见主仓 client/src/utils/runtimeEnv.ts）
-    if (last.type === "picklight:ready") {
-      return;
-    }
-    if (last.type === "picklight:navigate" && typeof last.path === "string") {
-      // 预留：可在此调用 wx.setNavigationBarTitle 等原生能力
+    if (last.type === "picklight:ready" || last.type === "picklight:navigate") {
+      if (typeof last.path === "string") {
+        this.currentH5Path = last.path;
+        applyNavigationTitle(last.path);
+      }
       return;
     }
   },
@@ -130,12 +168,29 @@ Page({
     this.startLoad();
   },
 
-  onShareAppMessage() {
-    const imageUrl = `${resolveBaseUrl()}${config.SHARE_IMAGE_PATH || "/images/share-cover.jpg"}`;
+  sharePayload() {
+    const path = this.currentH5Path || this.entryPath || "/";
     return {
-      title: "拾光照相馆 · 先保证像你，再把你拍得更好看",
-      path: `/pages/webview/index?path=${encodeURIComponent(this.entryPath || "/")}`,
-      imageUrl,
+      title: `${titleForPath(path)} · 拾光照相馆`,
+      query: `path=${encodeURIComponent(path)}`,
+      imageUrl: `${resolveBaseUrl()}${config.SHARE_IMAGE_PATH || "/images/share-cover.jpg"}`,
+    };
+  },
+
+  onShareAppMessage() {
+    return {
+      title: this.sharePayload().title,
+      path: `/pages/webview/index?path=${encodeURIComponent(this.currentH5Path || this.entryPath || "/")}`,
+      imageUrl: this.sharePayload().imageUrl,
+    };
+  },
+
+  onShareTimeline() {
+    const payload = this.sharePayload();
+    return {
+      title: payload.title,
+      query: payload.query,
+      imageUrl: payload.imageUrl,
     };
   },
 });
