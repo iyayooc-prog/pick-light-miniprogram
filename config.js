@@ -11,4 +11,9 @@ module.exports = {
   DEV_H5_BASE_URL: "http://127.0.0.1:3000",
   // 允许通过 query 透传的路由白名单（避免任意路径注入）
   ALLOWED_PATHS: ["/", "/discover", "/gallery", "/director", "/studio", "/preview", "/archive", "/legal/privacy", "/legal/terms"],
+  // 分享卡片封面（相对 H5 站点的路径；需真实存在且可公开访问）
+  SHARE_IMAGE_PATH: "/images/share-cover.jpg",
+  // 是否启用 wx.login → 服务端换会话 token 的登录桥（需在小程序后台配置 request 合法域名，
+  // 并在服务端 .env 配置 WECHAT_MINI_APPID / WECHAT_MINI_SECRET；未配置时自动降级为匿名加载）
+  ENABLE_WECHAT_LOGIN_BRIDGE: true,
 };

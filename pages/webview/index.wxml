@@ -1,4 +1,9 @@
 <view class="page">
+  <view wx:if="{{resolving}}" class="loading">
+    <view class="loading-dot"></view>
+    <text class="loading-text">正在进入拾光照相馆…</text>
+  </view>
+
   <web-view
     wx:if="{{url && !loadError}}"
     src="{{url}}"

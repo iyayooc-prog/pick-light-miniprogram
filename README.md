@@ -11,18 +11,20 @@
 .
 ├── project.config.json      # 微信开发者工具项目配置（appid 需替换）
 ├── app.json / app.js / app.wxss
-├── config.js                # H5_BASE_URL / DEV_H5_BASE_URL / ALLOWED_PATHS
+├── config.js                # H5_BASE_URL / DEV_H5_BASE_URL / ALLOWED_PATHS / SHARE_IMAGE_PATH / ENABLE_WECHAT_LOGIN_BRIDGE
 ├── sitemap.json
-└── pages/webview/           # 唯一页面：web-view 容器 + 失败兜底 + 消息桥
+└── pages/webview/           # 唯一页面：登录桥 + web-view 容器 + 加载态 + 失败兜底 + 消息桥
 ```
 
 ## 接入步骤
 
 1. 在 [微信公众平台](https://mp.weixin.qq.com/) 注册小程序，获取 `AppID`，替换 `project.config.json` 中的 `appid`。
 2. 修改 `config.js` 中 `H5_BASE_URL` 为已备案的 HTTPS 域名（如 `https://studio.example.cn`）。
-3. 小程序后台 → 开发管理 → 开发设置 → **业务域名**：添加并校验上述 H5 域名（需上传校验文件到 H5 站点根路径）。
+3. 小程序后台 → 开发管理 → 开发设置 → **业务域名**：添加并校验上述 H5 域名（需上传校验文件到 H5 站点根路径）；同时在 **request 合法域名** 中加入同一域名（登录桥 `POST /api/auth/wechat-mini/exchange` 需要）。
 4. 用微信开发者工具打开**本仓库根目录**，`develop` 版自动走 `DEV_H5_BASE_URL`（联调时勾选「不校验合法域名」）。
+   - 登录桥需在服务端（主仓 `.env`）配置 `WECHAT_MINI_APPID`、`WECHAT_MINI_SECRET`；未配置或请求失败时壳会在 6 秒内自动降级为匿名加载 H5，不阻塞页面。
 5. 按需在 `pages/webview/index.js` 中扩展 `onWebViewMessage` 处理 H5 侧 `wx.miniProgram.postMessage` 发来的消息（当前 H5 侧在主仓 `client/src/utils/runtimeEnv.ts` 启动时发送 `picklight:ready`）。
+6. 分享卡片封面取 `config.js` 的 `SHARE_IMAGE_PATH`（默认 `/images/share-cover.jpg`，主仓 `client/public/images/share-cover.jpg` 500×400 已提供），部署 H5 时确认可公开访问。
 
 ## H5 ↔ 小程序桥接协议
 
@@ -33,10 +35,25 @@
 
 H5 侧通过 `postToMiniProgram(payload)` 发送（`window.wx.miniProgram.postMessage` 或 `window.parent.postMessage`），在普通浏览器中为安全空操作。运行环境通过 `<html data-runtime="miniprogram|wechat_h5|mobile_web|desktop_web">` 标记。
 
+## 登录桥（wx.login → 第一方会话 token）
+
+1. 壳在 `onLoad` 调 `wx.login` 拿 `code`，`wx.request` POST `${H5_BASE_URL}/api/auth/wechat-mini/exchange`，请求体 `{ code }`。
+2. 服务端用 `WECHAT_MINI_APPID` / `WECHAT_MINI_SECRET` 调微信 `jscode2session` 换取 `openid`，以 `wxmini:<appid>:<openid>` 命名空间创建/复用用户，并签发与 H5 相同格式的 HS256 会话 token（要求 `MANUS_PROJECT_ID`、`MANUS_JWT_SECRET` 已配置）。
+3. 壳把 token 以 URL hash（`#mp_token=<jwt>`，不进服务端日志/Referer）注入 H5；主仓 `client/src/utils/runtimeEnv.ts` 的 `initRuntimeEnv()` 会读取 hash 写入 `sessionStorage`（`manus-cookie`）并通过 `history.replaceState` 从地址栏抹掉，之后 tRPC 请求以 `Authorization: Bearer` 透传。
+4. 失败/未配置时：服务端返回 503 并带明确中文原因，壳忽略错误并匿名加载 H5，H5 原有匿名能力与登录入口仍可用。
+
+> 安全说明：`WECHAT_MINI_SECRET` 只存在服务端；`session_key` 不落库、不参与业务；不提供手机号/昵称静默获取，未绑定 Manus OAuth 账号体系（两套 openId 相互独立）。
+
+## 导出图片与保存（小程序 WebView 限制）
+
+- 微信 `<web-view>` 不支持浏览器下载（`<a download>` 不生效）与 `navigator.share`。
+- 主仓 `client/src/utils/saveImage.ts` 检测到小程序环境时返回 `manual_required`，并在页面注入「长按图片保存到相册」浮层（`client/src/utils/miniProgramSave.ts`）：单张显示 1 图、批量导出追加为网格，用户长按图片选择「保存图片」即可入相册。
+- 浮层中的图片仍是已打标的导出图：右下角「AI 生成」显式角标 + PNG iTXt / JPEG COM 隐式 `AIGC` 元数据，与 H5 下载文件一致。
+
 ## 上线注意（国内合规）
 
 - **域名与备案**：H5 域名必须完成 ICP 备案；小程序需完成小程序备案（2023-09 起强制）。
-- **登录态**：`<web-view>` 内为受限 WebView，第三方 Cookie 可能被裁剪。当前 H5 在主仓 `client/src/main.tsx` 中于 OAuth 回调后把会话镜像到 `sessionStorage` 并以 `Authorization: Bearer` 透传，如仍受限建议在小程序侧用 `wx.login` 换业务 token 后通过 URL/消息桥注入。
+- **登录态**：`<web-view>` 内第三方 Cookie 可能被裁剪，已通过上述 `wx.login` 登录桥（hash 注入 + Bearer 透传）解决；若小程序侧不配置 `WECHAT_MINI_*`，则退回 H5 原有 Cookie/README 中的会话镜像方式。
 - **类目与资质**：AI 生成合成类内容需按平台要求选择对应服务类目并提交资质；页面需保留《人工智能生成合成内容标识办法》要求的显式标识与隐式元数据（本项目导出链路已内置，见 `client/src/utils/contentLabeling.ts`）。
 - **支付**：项目当前未接支付网关；若接入微信支付，需以小程序侧 `wx.requestPayment` 或 H5 内 JSAPI 支付实现，并补齐退款与对账闭环。
 - **隐私协议**：需在小程序后台配置《用户隐私保护指引》，与 H5 `/legal/privacy` 内容保持一致。
