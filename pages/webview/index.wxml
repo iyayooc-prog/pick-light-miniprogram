@@ -1,0 +1,15 @@
+<view class="page">
+  <web-view
+    wx:if="{{url && !loadError}}"
+    src="{{url}}"
+    bindload="onWebViewLoad"
+    binderror="onWebViewError"
+    bindmessage="onWebViewMessage"
+  ></web-view>
+
+  <view wx:if="{{loadError}}" class="fallback">
+    <text class="fallback-title">页面加载失败</text>
+    <text class="fallback-desc">请检查网络连接，或确认当前域名已在小程序后台配置为业务域名。</text>
+    <button class="fallback-btn" bindtap="onRetry">重新加载</button>
+  </view>
+</view>

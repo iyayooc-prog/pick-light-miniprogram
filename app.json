@@ -1,0 +1,11 @@
+{
+  "pages": ["pages/webview/index"],
+  "window": {
+    "navigationBarTitleText": "拾光照相馆",
+    "navigationBarBackgroundColor": "#0f0f10",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f7f6f3"
+  },
+  "permission": {},
+  "sitemapLocation": "sitemap.json"
+}
