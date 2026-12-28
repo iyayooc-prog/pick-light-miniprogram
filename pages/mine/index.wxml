@@ -23,6 +23,57 @@
   </view>
 
   <view class="group">
+    <view class="group-title">我的数据</view>
+    <view wx:if="{{!loggedIn}}" class="empty-hint">
+      <text>登录后可查看进行中的预约单、处理中的售后工单与最近 AI 任务进度</text>
+    </view>
+    <view wx:elif="{{overviewLoading && !overview}}" class="empty-hint">
+      <text>正在同步我的数据…</text>
+    </view>
+    <view wx:elif="{{overviewError}}" class="inline-error" style="margin: 16rpx 24rpx 24rpx;">
+      <text class="inline-error-text">{{overviewError}}</text>
+      <button size="mini" class="inline-error-btn" bindtap="loadOverview">重试</button>
+    </view>
+    <block wx:elif="{{overview}}">
+      <view class="stat-row">
+        <view class="stat-card" data-path="/archive" bindtap="openH5">
+          <text class="stat-num">{{overview.counts.ordersActive}}</text>
+          <text class="stat-label">进行中预约</text>
+        </view>
+        <view class="stat-card" data-path="/archive" bindtap="openH5">
+          <text class="stat-num">{{overview.counts.ticketsActive}}</text>
+          <text class="stat-label">处理中工单</text>
+        </view>
+        <view class="stat-card" data-path="/gallery" bindtap="openH5">
+          <text class="stat-num">{{overview.counts.showcasesApproved}}</text>
+          <text class="stat-label">已公开配方</text>
+        </view>
+      </view>
+      <view wx:if="{{overview.recentOrders.length > 0}}" class="overview-list">
+        <view class="overview-row" wx:for="{{overview.recentOrders}}" wx:key="id" data-path="/archive" bindtap="openH5">
+          <view class="overview-main">
+            <text class="row-label">{{item.orderNo}}</text>
+            <text class="overview-sub">{{item.tierTitle}} · ¥{{item.totalPrice}}</text>
+          </view>
+          <text class="overview-status">{{item.statusText}}</text>
+        </view>
+      </view>
+      <view wx:if="{{overview.recentTickets.length > 0}}" class="overview-list">
+        <view class="overview-row" wx:for="{{overview.recentTickets}}" wx:key="id" data-path="/archive" bindtap="openH5">
+          <view class="overview-main">
+            <text class="row-label">{{item.subject}}</text>
+            <text class="overview-sub">{{item.ticketNo}}{{item.hasReply ? ' · 已有官方回复' : ''}}</text>
+          </view>
+          <text class="overview-status">{{item.statusText}}</text>
+        </view>
+      </view>
+      <view class="overview-foot">
+        <text>共 {{overview.counts.ordersTotal}} 笔预约 · {{overview.counts.ticketsTotal}} 条工单 · 点击记录可查看详情</text>
+      </view>
+    </block>
+  </view>
+
+  <view class="group">
     <view class="group-title">我的内容</view>
     <view class="row" data-path="/archive" bindtap="openH5">
       <text class="row-label">暗房相册与 AI 成片</text>

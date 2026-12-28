@@ -128,16 +128,25 @@ test("mine page: login success/failure states, config self-check and diagnostics
   page.login();
   await tick();
   await tick();
+  await tick();
+  await tick();
   assert.equal(page.data.loggedIn, true);
   assert.equal(page.data.loginError, "");
   assert.ok(wx.calls.some((c) => c.type === "toast" && c.title === "登录成功"));
   assert.ok(page.data.diagCount >= 1);
+  // native overview loaded with decorated status labels
+  assert.ok(page.data.overview, "overview should be loaded after login");
+  assert.equal(page.data.overview.counts.ordersActive, 1);
+  assert.equal(page.data.overview.recentOrders[0].statusText, "已确认");
+  assert.equal(page.data.overview.recentTickets[0].statusText, "处理中");
+  assert.equal(page.data.overviewError, "");
 
   page.clearDiagnostics();
   assert.equal(page.data.diagCount, 0);
 
   page.logout();
   assert.equal(page.data.loggedIn, false);
+  assert.equal(page.data.overview, null);
 
   // failing exchange surfaces inline error + retry button state
   const wxFail = createWxMock({
@@ -155,6 +164,26 @@ test("mine page: login success/failure states, config self-check and diagnostics
   pageFail.openH5({ currentTarget: { dataset: { path: "/archive" } } });
   pageFail.openH5({ currentTarget: { dataset: { path: "/archive" } } });
   assert.equal(wxFail.calls.filter((c) => c.type === "navigateTo").length, 1);
+
+  // overview failure surfaces inline error with retry
+  const wxPartial = createWxMock({
+    request: ({ url, data, success }) => {
+      if (String(url).endsWith("/api/auth/wechat-mini/exchange") && data && data.code === "mock-code-1234") {
+        success({ statusCode: 200, data: { token: FAKE_JWT } });
+      } else {
+        success({ statusCode: 500, data: {} });
+      }
+    },
+  });
+  const pagePartial = loadPage("pages/mine/index.js", wxPartial);
+  pagePartial.onShow();
+  pagePartial.login();
+  await tick();
+  await tick();
+  await tick();
+  assert.equal(pagePartial.data.loggedIn, true);
+  assert.ok(pagePartial.data.overviewError.includes("同步失败"));
+  assert.equal(pagePartial.data.overview, null);
 });
 
 test("app captures runtime errors into diagnostics without storing secrets", () => {

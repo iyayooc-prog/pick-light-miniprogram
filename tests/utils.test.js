@@ -121,3 +121,46 @@ test("nav helper throttles duplicate taps on the same target", () => {
   assert.ok(diag.getLogs().some((e) => e.type === "nav_fail"));
   assert.ok(wx.calls.some((c) => c.type === "toast"));
 });
+
+
+test("api.fetchMiniOverview loads overview with bearer token and retries once on 401", async () => {
+  const wx = createWxMock();
+  global.wx = wx;
+  const auth = freshRequire("utils/auth.js");
+  const api = freshRequire("utils/api.js");
+  await auth.ensureSessionToken();
+
+  let overviewCalls = 0;
+  const originalRequest = wx.request;
+  wx.request = (opts) => {
+    if (String(opts.url).endsWith("/api/mini/overview")) {
+      overviewCalls += 1;
+      assert.ok(String(opts.header.Authorization).startsWith("Bearer "));
+      if (overviewCalls === 1) {
+        opts.success({ statusCode: 401, data: { error: "UNAUTHORIZED" } });
+      } else {
+        opts.success({ statusCode: 200, data: { counts: { ordersActive: 2 }, recentOrders: [], recentTickets: [] } });
+      }
+      return;
+    }
+    originalRequest(opts);
+  };
+  const res = await api.fetchMiniOverview();
+  assert.equal(res.ok, true);
+  assert.equal(res.data.counts.ordersActive, 2);
+  assert.equal(overviewCalls, 2, "401 triggers one token refresh + retry");
+
+  // not logged in and exchange unavailable -> not_logged_in
+  const wxOffline = createWxMock({
+    request: ({ success }) => success({ statusCode: 503, data: {} }),
+  });
+  wxOffline.storage = {};
+  global.wx = wxOffline;
+  freshRequire("utils/auth.js").clearSession();
+  wxOffline.removeStorageSync("pl_session_token");
+  delete require.cache[require.resolve(require("path").join(require("./helpers.js").ROOT, "utils/auth.js"))];
+  const api2 = freshRequire("utils/api.js");
+  const res2 = await api2.fetchMiniOverview();
+  assert.equal(res2.ok, false);
+  assert.equal(res2.reason, "not_logged_in");
+});

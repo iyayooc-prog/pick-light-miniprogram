@@ -21,6 +21,7 @@
 ├── utils/config-check.js    # 运行环境配置自检（H5 地址 / AppID / 白名单 / 分享封面 / 订阅模板 / 登录桥）
 ├── utils/diagnostics.js     # 本地诊断环形日志（最近 30 条，脱敏 token/code/Bearer，不存隐私）
 ├── utils/nav.js             # 导航防连点（同目标 600ms 节流）+ 失败日志与 toast
+├── utils/api.js             # GET /api/mini/overview 概览请求（Bearer，401 自动强刷重试一次）
 ├── pages/home/              # 原生 tab：首页
 ├── pages/messages/          # 原生 tab：消息与订阅
 ├── pages/mine/              # 原生 tab：我的（登录 / 入口 / 自检 / 诊断）
@@ -57,6 +58,7 @@ tabBar（原生）
 ```
 
 - 原生页面不加载 H5，秒开；H5 能力统一由 `pages/webview` 承载并按 `ALLOWED_PATHS` 白名单限制可直达路由。
+- 原生「我的」页在登录后调用主仓 `GET /api/mini/overview`（Bearer 会话，仅本人数据），展示进行中预约 / 处理中工单 / 已公开配方三格统计与最近预约、工单记录；失败显示内联错误并可重试，401 自动强制刷新 token 重试一次。
 - 登录态由 `utils/auth.js` 统一维护（storage key `pl_session_token`）：原生页与 web-view 共用同一 token，web-view 打开时以 `#mp_token=` 注入 H5，避免重复 `wx.login`。
 
 ## 订阅消息（一次性订阅）
@@ -91,12 +93,14 @@ tabBar（原生）
 
 | 主仓第二轮 | 小程序仓等价实现 |
 |---|---|
-| B-03 MySQL 迁移实库验证 | 新增零依赖自动化验证 `npm test`（`node --test tests/*.test.js`）共 **14 个用例**，mock `wx` 运行时实跑：配置占位检查、`project.config.json` 占位 AppID、`app.json` 页面/tabBar 与四件套文件完整性、`utils/{auth,subscribe,diagnostics,nav,config-check}`、4 个页面生命周期与分享/白名单/匿名降级、`app.js` 全局错误捕获；无需微信开发者工具或依赖安装 |
+| B-03 MySQL 迁移实库验证 | 新增零依赖自动化验证 `npm test`（`node --test tests/*.test.js`）共 **15 个用例**，mock `wx` 运行时实跑：配置占位检查、`project.config.json` 占位 AppID、`app.json` 页面/tabBar 与四件套文件完整性、`utils/{auth,subscribe,diagnostics,nav,config-check}`、4 个页面生命周期与分享/白名单/匿名降级、`app.js` 全局错误捕获；无需微信开发者工具或依赖安装 |
 | B-01 管理员审计日志 | `utils/diagnostics.js` 本地环形诊断日志（最近 30 条）：记录登录成功/失败、订阅失败、webview 加载/失败、导航失败、未捕获异常；写入前脱敏 `token=` / `code=` / `Bearer`，不保存 openid 或消息内容；`app.js` 注册 `onError` / `onUnhandledRejection`；「我的」页显示条数、最近一条并可清空 |
 | B-02 工单多条对话流 | 不适用：工单对话仍在 H5 工单页完成，原生页跳转 web-view 承载 |
 | B-04 统一加载/错误态 | 首页主题封面 `binderror` 失败切换渐变占位；消息页订阅失败内联错误条 + 「重试 / 知道了」；我的页登录失败内联错误 + 「重试登录」；web-view 保留加载态与失败兜底 |
 | B-05 健康检查与就绪探针 | `utils/config-check.js` 运行环境自检（「我的 → 运行环境自检」）：H5 站点地址（正式版 HTTPS 且非示例域名）、AppID（非占位）、路由白名单（7 业务 + 2 法务，不含 `/admin`）为必需项；分享封面、订阅模板配置数、登录桥为可选项，逐项显示就绪 / 待配置 / 可选未配 |
 | B-06 细粒度接口限流 | `utils/nav.js` 导航防连点（同目标 600ms 内重复点击拦截，失败记录日志并 toast）；订阅与登录按钮沿用 busy 状态防重复提交 |
+| C-01 CI 流水线 | `.github/workflows/ci.yml`：push/PR 自动执行 `node --test tests/*.test.js` |
+| C-03 原生数据接口 | `utils/api.js` + 「我的 → 我的数据」调用主仓 `GET /api/mini/overview`（Bearer，401 重试一次），三格统计与最近预约/工单 |
 
 ## 功能页能力对齐（微信 WebView 限制处理）
 

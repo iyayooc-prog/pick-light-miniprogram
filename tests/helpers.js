@@ -19,7 +19,35 @@ function createWxMock(overrides) {
       delete storage[k];
     },
     login: ({ success }) => success({ code: "mock-code-1234" }),
-    request: ({ url, data, success }) => {
+    request: ({ url, data, header, success }) => {
+      if (String(url).endsWith("/api/mini/overview")) {
+        if (header && String(header.Authorization || "").startsWith("Bearer ")) {
+          success({
+            statusCode: 200,
+            data: {
+              user: { name: "小程序测试用户", role: "user" },
+              counts: {
+                ordersTotal: 1,
+                ordersActive: 1,
+                ticketsTotal: 1,
+                ticketsActive: 1,
+                jobsTotal: 1,
+                showcasesApproved: 1,
+              },
+              recentOrders: [
+                { id: "o1", orderNo: "SG-20261228-ABCD", themeId: "french", tierTitle: "个人精选集", status: "confirmed", totalPrice: 58, createdAt: "2026-12-28T00:00:00.000Z" },
+              ],
+              recentTickets: [
+                { id: "t1", ticketNo: "ST-20261228-AB12", subject: "档期调整", status: "in_progress", hasReply: true, updatedAt: "2026-12-28T00:00:00.000Z" },
+              ],
+              recentJobs: [],
+            },
+          });
+        } else {
+          success({ statusCode: 401, data: { error: "UNAUTHORIZED" } });
+        }
+        return;
+      }
       if (String(url).endsWith("/api/auth/wechat-mini/exchange") && data && data.code === "mock-code-1234") {
         success({ statusCode: 200, data: { token: FAKE_JWT } });
       } else {
