@@ -140,6 +140,8 @@ test("mine page: login success/failure states, config self-check and diagnostics
   assert.equal(page.data.overview.recentOrders[0].statusText, "已确认");
   assert.equal(page.data.overview.recentTickets[0].statusText, "处理中");
   assert.equal(page.data.overviewError, "");
+  assert.equal(page.data.unreadReplyCount, 2);
+  assert.ok(wx.calls.some((c) => c.type === "setTabBarBadge" && c.index === 2 && c.text === "2"));
 
   page.clearDiagnostics();
   assert.equal(page.data.diagCount, 0);
@@ -147,6 +149,7 @@ test("mine page: login success/failure states, config self-check and diagnostics
   page.logout();
   assert.equal(page.data.loggedIn, false);
   assert.equal(page.data.overview, null);
+  assert.ok(wx.calls.some((c) => c.type === "removeTabBarBadge" && c.index === 2));
 
   // failing exchange surfaces inline error + retry button state
   const wxFail = createWxMock({

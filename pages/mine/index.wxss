@@ -298,3 +298,18 @@
   font-size: 21rpx;
   color: #8a8a90;
 }
+
+.row-right {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.unread-pill {
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: #8f2523;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+}

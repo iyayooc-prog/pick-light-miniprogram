@@ -59,6 +59,8 @@ tabBar（原生）
 
 - 原生页面不加载 H5，秒开；H5 能力统一由 `pages/webview` 承载并按 `ALLOWED_PATHS` 白名单限制可直达路由。
 - 原生「我的」页在登录后调用主仓 `GET /api/mini/overview`（Bearer 会话，仅本人数据），展示进行中预约 / 处理中工单 / 已公开配方三格统计与最近预约、工单记录；失败显示内联错误并可重试，401 自动强制刷新 token 重试一次。
+- **工单未读提醒**：概览 `counts` 包含 `unreadTickets` / `unreadReplies`（按消息自增 `seq` 对比用户已读游标，只统计官方消息）；存在未读回复时「我的」tab（索引 2）显示原生 `setTabBarBadge` 角标（上限 99），「预约单与售后工单」行显示「N 条新回复」红胶囊；进入 H5 `/archive` 展开工单对话后由 H5 调用 `support.markRead` 标已读，返回小程序时 `onShow` 重新拉取概览清除角标。
+- **工单未读提醒**：概览 `counts` 包含 `unreadTickets` / `unreadReplies`（按消息自增 `seq` 对比用户已读游标，只统计官方消息）；存在未读回复时「我的」tab（索引 2）显示原生 `setTabBarBadge` 角标（上限 99），「预约单与售后工单」行显示「N 条新回复」红胶囊；进入 H5 `/archive` 展开工单对话后由 H5 调用 `support.markRead` 标已读，返回小程序时 `onShow` 重新拉取概览清除角标。
 - 登录态由 `utils/auth.js` 统一维护（storage key `pl_session_token`）：原生页与 web-view 共用同一 token，web-view 打开时以 `#mp_token=` 注入 H5，避免重复 `wx.login`。
 
 ## 订阅消息（一次性订阅）

@@ -52,10 +52,24 @@ Page({
     overview: null,
     overviewLoading: false,
     overviewError: "",
+    unreadReplyCount: 0,
   },
 
   onShow() {
     this.refreshStatus();
+  },
+
+  syncTabBarBadge(count) {
+    try {
+      const n = Number(count) || 0;
+      if (n > 0 && typeof wx.setTabBarBadge === "function") {
+        wx.setTabBarBadge({ index: 2, text: String(Math.min(99, n)) });
+      } else if (typeof wx.removeTabBarBadge === "function") {
+        wx.removeTabBarBadge({ index: 2 });
+      }
+    } catch (e) {
+      // tabBar badge 不可用时忽略，不影响页面功能
+    }
   },
 
   refreshStatus() {
@@ -90,7 +104,8 @@ Page({
     if (loggedIn) {
       this.loadOverview();
     } else {
-      this.setData({ overview: null, overviewError: "", overviewLoading: false });
+      this.setData({ overview: null, overviewError: "", overviewLoading: false, unreadReplyCount: 0 });
+      this.syncTabBarBadge(0);
     }
   },
 
@@ -102,7 +117,9 @@ Page({
       .fetchMiniOverview()
       .then((res) => {
         if (res.ok && res.data) {
-          this.setData({ overview: decorateOverview(res.data), overviewError: "" });
+          const unread = Number(res.data.counts.unreadReplies || res.data.counts.unreadTickets || 0);
+          this.setData({ overview: decorateOverview(res.data), overviewError: "", unreadReplyCount: unread });
+          this.syncTabBarBadge(unread);
         } else {
           const message =
             res.reason === "not_logged_in"
@@ -153,7 +170,8 @@ Page({
 
   logout() {
     clearSession();
-    this.setData({ loggedIn: false, loginError: "", overview: null, overviewError: "", overviewLoading: false });
+    this.syncTabBarBadge(0);
+    this.setData({ loggedIn: false, loginError: "", overview: null, overviewError: "", overviewLoading: false, unreadReplyCount: 0 });
     wx.showToast({ title: "已退出登录", icon: "none" });
   },
 

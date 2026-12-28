@@ -81,7 +81,10 @@
     </view>
     <view class="row" data-path="/archive" bindtap="openH5">
       <text class="row-label">预约单与售后工单</text>
-      <text class="row-arrow">›</text>
+      <view class="row-right">
+        <text wx:if="{{unreadReplyCount > 0}}" class="unread-pill">{{unreadReplyCount}} 条新回复</text>
+        <text class="row-arrow">›</text>
+      </view>
     </view>
     <view class="row" data-path="/director" bindtap="openH5">
       <text class="row-label">拍摄导演与方案</text>

@@ -33,6 +33,8 @@ function createWxMock(overrides) {
                 ticketsActive: 1,
                 jobsTotal: 1,
                 showcasesApproved: 1,
+                unreadTickets: 1,
+                unreadReplies: 2,
               },
               recentOrders: [
                 { id: "o1", orderNo: "SG-20261228-ABCD", themeId: "french", tierTitle: "个人精选集", status: "confirmed", totalPrice: 58, createdAt: "2026-12-28T00:00:00.000Z" },
@@ -66,6 +68,8 @@ function createWxMock(overrides) {
     showToast: (o) => calls.push({ type: "toast", title: o.title, icon: o.icon }),
     setNavigationBarTitle: (o) => calls.push({ type: "title", title: o.title }),
     showShareMenu: (o) => calls.push({ type: "shareMenu", opts: o }),
+    setTabBarBadge: (o) => calls.push({ type: "setTabBarBadge", index: o.index, text: o.text }),
+    removeTabBarBadge: (o) => calls.push({ type: "removeTabBarBadge", index: o.index }),
   };
   return Object.assign(mock, overrides || {});
 }
