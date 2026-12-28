@@ -1,5 +1,6 @@
 const config = require("../../config.js");
 const { getBaseUrl, ensureSessionToken } = require("../../utils/auth.js");
+const diagnostics = require("../../utils/diagnostics.js");
 
 const ROUTE_TITLES = {
   "/": "拾光照相馆",
@@ -105,10 +106,12 @@ Page({
   },
 
   onWebViewLoad() {
+    diagnostics.logEvent("webview", `load_ok ${this.entryPath}`);
     this.setData({ loadError: false });
   },
 
   onWebViewError() {
+    diagnostics.logEvent("webview", `load_error ${this.entryPath}`);
     this.setData({ loadError: true, resolving: false });
   },
 

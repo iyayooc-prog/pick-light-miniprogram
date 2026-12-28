@@ -1,5 +1,6 @@
 const themes = require("../../data/themes.js");
 const { getBaseUrl } = require("../../utils/auth.js");
+const nav = require("../../utils/nav.js");
 
 const QUICK_ENTRIES = [
   { key: "director", title: "拍摄导演", desc: "聊几句就出方案", path: "/director", badge: "AI" },
@@ -28,19 +29,25 @@ Page({
       themes: themes.map((t) => ({
         ...t,
         cover: `${base}/images/theme-${t.id}.jpg`,
+        coverFailed: false,
       })),
     });
   },
 
   openH5(event) {
     const path = event.currentTarget.dataset.path || "/discover";
-    wx.navigateTo({
-      url: `/pages/webview/index?path=${encodeURIComponent(path)}`,
-    });
+    nav.safeNavigateTo(`/pages/webview/index?path=${encodeURIComponent(path)}`);
+  },
+
+  onCoverError(event) {
+    const index = event.currentTarget.dataset.index;
+    if (typeof index === "number") {
+      this.setData({ [`themes[${index}].coverFailed`]: true });
+    }
   },
 
   goMessages() {
-    wx.switchTab({ url: "/pages/messages/index" });
+    nav.safeSwitchTab("/pages/messages/index");
   },
 
   onShareAppMessage() {

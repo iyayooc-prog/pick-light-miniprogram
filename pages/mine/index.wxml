@@ -16,6 +16,10 @@
       bindtap="login"
     >{{loggingIn ? '登录中…' : '微信一键登录'}}</button>
     <button wx:else class="ghost-btn" bindtap="logout">退出登录</button>
+    <view wx:if="{{loginError}}" class="inline-error">
+      <text class="inline-error-text">{{loginError}}</text>
+      <button wx:if="{{!loggedIn}}" size="mini" class="inline-error-btn" disabled="{{loggingIn}}" bindtap="login">重试登录</button>
+    </view>
   </view>
 
   <view class="group">
@@ -51,6 +55,31 @@
     <view class="row" data-path="/legal/terms" bindtap="openH5">
       <text class="row-label">用户协议</text>
       <text class="row-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="group">
+    <view class="group-title">运行环境自检</view>
+    <view class="check-row">
+      <text class="row-label">当前版本</text>
+      <text class="check-value ok">{{envLabel}}</text>
+    </view>
+    <view class="check-row" wx:for="{{configChecks}}" wx:key="key">
+      <view class="check-main">
+        <text class="row-label">{{item.label}}</text>
+        <text class="check-value {{item.ok ? 'ok' : (item.required ? 'warn' : 'muted')}}">{{item.statusText}}</text>
+      </view>
+      <text class="check-value-text">{{item.value}}</text>
+    </view>
+    <view class="check-row">
+      <view class="check-main">
+        <text class="row-label">诊断记录</text>
+        <text class="check-value muted">{{diagCount}} 条</text>
+      </view>
+      <button size="mini" class="mini-btn" bindtap="clearDiagnostics" disabled="{{diagCount === 0}}">清空</button>
+    </view>
+    <view class="diag-last">
+      <text>最近一条：{{diagLast}}（仅本地保存，不含令牌与隐私内容）</text>
     </view>
   </view>
 

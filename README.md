@@ -11,9 +11,20 @@
 .
 ├── project.config.json      # 微信开发者工具项目配置（appid 需替换）
 ├── app.json / app.js / app.wxss
-├── config.js                # H5_BASE_URL / DEV_H5_BASE_URL / ALLOWED_PATHS / SHARE_IMAGE_PATH / ENABLE_WECHAT_LOGIN_BRIDGE
+├── config.js                # H5_BASE_URL / DEV_H5_BASE_URL / ALLOWED_PATHS / SHARE_IMAGE_PATH / ENABLE_WECHAT_LOGIN_BRIDGE / SUBSCRIBE_TEMPLATES
 ├── sitemap.json
-└── pages/webview/           # 唯一页面：登录桥 + web-view 容器 + 加载态 + 失败兜底 + 消息桥
+├── package.json             # 零依赖测试脚本（node --test tests/*.test.js）
+├── tests/                   # 自动化测试（mock wx 运行时）：config / utils / pages
+├── data/themes.js           # 首页主题灵感卡数据
+├── utils/auth.js            # getBaseUrl / ensureSessionToken / clearSession
+├── utils/subscribe.js       # 订阅消息模板校验与 wx.requestSubscribeMessage 封装
+├── utils/config-check.js    # 运行环境配置自检（H5 地址 / AppID / 白名单 / 分享封面 / 订阅模板 / 登录桥）
+├── utils/diagnostics.js     # 本地诊断环形日志（最近 30 条，脱敏 token/code/Bearer，不存隐私）
+├── utils/nav.js             # 导航防连点（同目标 600ms 节流）+ 失败日志与 toast
+├── pages/home/              # 原生 tab：首页
+├── pages/messages/          # 原生 tab：消息与订阅
+├── pages/mine/              # 原生 tab：我的（登录 / 入口 / 自检 / 诊断）
+└── pages/webview/           # 非 tab 页：web-view 功能页容器
 ```
 
 ## 接入步骤
@@ -73,6 +84,19 @@ tabBar（原生）
 - 微信 `<web-view>` 不支持浏览器下载（`<a download>` 不生效）与 `navigator.share`。
 - 主仓 `client/src/utils/saveImage.ts` 检测到小程序环境时返回 `manual_required`，并在页面注入「长按图片保存到相册」浮层（`client/src/utils/miniProgramSave.ts`）：单张显示 1 图、批量导出追加为网格，用户长按图片选择「保存图片」即可入相册。
 - 浮层中的图片仍是已打标的导出图：右下角「AI 生成」显式角标 + PNG iTXt / JPEG COM 隐式 `AIGC` 元数据，与 H5 下载文件一致。
+
+## 工程验证与运行自检（对应主仓 B 系列加固）
+
+小程序仓无数据库，按同一加固顺序落地等价能力：
+
+| 主仓第二轮 | 小程序仓等价实现 |
+|---|---|
+| B-03 MySQL 迁移实库验证 | 新增零依赖自动化验证 `npm test`（`node --test tests/*.test.js`）共 **14 个用例**，mock `wx` 运行时实跑：配置占位检查、`project.config.json` 占位 AppID、`app.json` 页面/tabBar 与四件套文件完整性、`utils/{auth,subscribe,diagnostics,nav,config-check}`、4 个页面生命周期与分享/白名单/匿名降级、`app.js` 全局错误捕获；无需微信开发者工具或依赖安装 |
+| B-01 管理员审计日志 | `utils/diagnostics.js` 本地环形诊断日志（最近 30 条）：记录登录成功/失败、订阅失败、webview 加载/失败、导航失败、未捕获异常；写入前脱敏 `token=` / `code=` / `Bearer`，不保存 openid 或消息内容；`app.js` 注册 `onError` / `onUnhandledRejection`；「我的」页显示条数、最近一条并可清空 |
+| B-02 工单多条对话流 | 不适用：工单对话仍在 H5 工单页完成，原生页跳转 web-view 承载 |
+| B-04 统一加载/错误态 | 首页主题封面 `binderror` 失败切换渐变占位；消息页订阅失败内联错误条 + 「重试 / 知道了」；我的页登录失败内联错误 + 「重试登录」；web-view 保留加载态与失败兜底 |
+| B-05 健康检查与就绪探针 | `utils/config-check.js` 运行环境自检（「我的 → 运行环境自检」）：H5 站点地址（正式版 HTTPS 且非示例域名）、AppID（非占位）、路由白名单（7 业务 + 2 法务，不含 `/admin`）为必需项；分享封面、订阅模板配置数、登录桥为可选项，逐项显示就绪 / 待配置 / 可选未配 |
+| B-06 细粒度接口限流 | `utils/nav.js` 导航防连点（同目标 600ms 内重复点击拦截，失败记录日志并 toast）；订阅与登录按钮沿用 busy 状态防重复提交 |
 
 ## 功能页能力对齐（微信 WebView 限制处理）
 

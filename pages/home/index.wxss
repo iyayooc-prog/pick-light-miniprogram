@@ -186,3 +186,17 @@
   color: #8a8a90;
   line-height: 1.7;
 }
+
+.theme-cover-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #17171a 0%, #8f2523 100%);
+}
+
+.theme-cover-fallback-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 2rpx;
+}

@@ -48,7 +48,18 @@
         bindtap="openH5"
         hover-class="card-hover"
       >
-        <image class="theme-cover" src="{{item.cover}}" mode="aspectFill" lazy-load="{{true}}" />
+        <image
+          wx:if="{{!item.coverFailed}}"
+          class="theme-cover"
+          src="{{item.cover}}"
+          mode="aspectFill"
+          lazy-load="{{true}}"
+          data-index="{{index}}"
+          binderror="onCoverError"
+        />
+        <view wx:else class="theme-cover theme-cover-fallback">
+          <text class="theme-cover-fallback-text">{{item.title}}</text>
+        </view>
         <view class="theme-meta">
           <text class="theme-title">{{item.title}}</text>
           <text class="theme-desc">{{item.subtitle}}</text>

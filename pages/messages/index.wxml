@@ -34,6 +34,14 @@
     <text class="hint" wx:else>服务端需同时配置 WECHAT_MINI_TMPL_ORDER_STATUS / WECHAT_MINI_TMPL_AI_COMPLETE / WECHAT_MINI_TMPL_SUPPORT_REPLY 才会真正下发通知。</text>
   </view>
 
+  <view wx:if="{{subscribeError}}" class="inline-error">
+    <text class="inline-error-text">{{subscribeError}}</text>
+    <view class="inline-error-actions">
+      <button size="mini" class="inline-error-btn" bindtap="retryLastSubscribe">重试</button>
+      <button size="mini" class="inline-error-btn ghost" bindtap="dismissSubscribeError">知道了</button>
+    </view>
+  </view>
+
   <view class="links">
     <view class="link-row" data-path="/archive" bindtap="openH5">
       <text>查看我的预约单与售后工单</text>

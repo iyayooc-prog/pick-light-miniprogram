@@ -1,4 +1,6 @@
 const subscribe = require("../../utils/subscribe.js");
+const diagnostics = require("../../utils/diagnostics.js");
+const nav = require("../../utils/nav.js");
 
 Page({
   data: {
@@ -6,6 +8,7 @@ Page({
     acceptedMap: {},
     configuredCount: 0,
     busyKey: "",
+    subscribeError: "",
   },
 
   onLoad() {
@@ -60,7 +63,8 @@ Page({
 
   runSubscribe(keys, busyKey) {
     if (this.data.busyKey) return;
-    this.setData({ busyKey });
+    this._lastSubscribeKeys = keys;
+    this.setData({ busyKey, subscribeError: "" });
     subscribe
       .requestSubscribe(keys)
       .then((res) => {
@@ -68,21 +72,38 @@ Page({
           this.persistAccepted(res.accepted);
         }
         this.refreshTemplates();
+        const message = res.message || (res.ok ? "订阅成功" : "订阅未完成");
+        if (!res.ok) {
+          diagnostics.logEvent("subscribe", `${res.reason || "failed"} ${message}`);
+          this.setData({ subscribeError: message });
+        }
         wx.showToast({
-          title: res.message || (res.ok ? "订阅成功" : "订阅未完成"),
+          title: message,
           icon: res.ok ? "success" : "none",
           duration: 2000,
         });
+      })
+      .catch(() => {
+        const message = "订阅请求异常，请稍后重试";
+        diagnostics.logEvent("subscribe", "unexpected_error");
+        this.setData({ subscribeError: message });
+        wx.showToast({ title: message, icon: "none", duration: 2000 });
       })
       .finally(() => {
         this.setData({ busyKey: "" });
       });
   },
 
+  retryLastSubscribe() {
+    this.runSubscribe(this._lastSubscribeKeys || null, "retry");
+  },
+
+  dismissSubscribeError() {
+    this.setData({ subscribeError: "" });
+  },
+
   openH5(event) {
     const path = event.currentTarget.dataset.path || "/archive";
-    wx.navigateTo({
-      url: `/pages/webview/index?path=${encodeURIComponent(path)}`,
-    });
+    nav.safeNavigateTo(`/pages/webview/index?path=${encodeURIComponent(path)}`);
   },
 });

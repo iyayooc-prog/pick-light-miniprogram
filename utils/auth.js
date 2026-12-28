@@ -1,4 +1,5 @@
 const config = require("../config.js");
+const diagnostics = require("./diagnostics.js");
 
 const TOKEN_KEY = "pl_session_token";
 
@@ -85,6 +86,7 @@ function ensureSessionToken(options) {
       success: (loginRes) => {
         const code = loginRes && loginRes.code;
         if (!code) {
+          diagnostics.logEvent("auth", "wx_login_missing_code");
           finish(null);
           return;
         }
@@ -105,15 +107,23 @@ function ensureSessionToken(options) {
               } catch (e) {
                 // storage unavailable: token still returned for this session
               }
+              diagnostics.logEvent("auth", "login_ok");
               finish(token);
             } else {
+              diagnostics.logEvent("auth", `exchange_failed_http_${(res && res.statusCode) || 0}`);
               finish(null);
             }
           },
-          fail: () => finish(null),
+          fail: (err) => {
+            diagnostics.logEvent("auth", `exchange_request_failed ${(err && err.errMsg) || ""}`);
+            finish(null);
+          },
         });
       },
-      fail: () => finish(null),
+      fail: (err) => {
+        diagnostics.logEvent("auth", `wx_login_failed ${(err && err.errMsg) || ""}`);
+        finish(null);
+      },
     });
   });
 }
