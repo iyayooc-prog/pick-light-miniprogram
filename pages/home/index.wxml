@@ -44,7 +44,7 @@
         wx:for="{{themes}}"
         wx:key="id"
         class="theme-card"
-        data-path="/discover"
+        data-path="{{item.path}}"
         bindtap="openH5"
         hover-class="card-hover"
       >

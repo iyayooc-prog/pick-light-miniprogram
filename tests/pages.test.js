@@ -42,6 +42,16 @@ test("webview page: wx.login bridge injects hash token, whitelists paths, syncs 
   await tick();
   assert.ok(page2.data.url.startsWith("http://127.0.0.1:3000/#mp_token="));
 
+  // ?theme= deep link keeps its query through the whitelist and maps the title
+  const page3 = loadPage("pages/webview/index.js", wx);
+  page3.onLoad({ path: encodeURIComponent("/discover?theme=night") });
+  await tick();
+  await tick();
+  await tick();
+  await tick();
+  assert.ok(page3.data.url.startsWith("http://127.0.0.1:3000/discover?theme=night#mp_token="));
+  assert.ok(wx.calls.some((c) => c.type === "title" && c.title === "发现光影"));
+
   // load error shows fallback and logs diagnostics
   page2.onWebViewError();
   assert.equal(page2.data.loadError, true);
@@ -76,15 +86,23 @@ test("home page: theme covers fallback on error, duplicate taps throttled", () =
   assert.equal(menWork.cover, "http://127.0.0.1:3000/images/theme-men.jpg");
   const aiEntry = page.data.quickEntries.find((e) => e.key === "preview");
   assert.ok(aiEntry.desc.includes("先验像"));
+  // Each theme card deep-links to its own theme on the H5 discover page.
+  assert.equal(page.data.themes[0].path, "/discover?theme=french");
+  assert.equal(menWork.path, "/discover?theme=men-work");
 
   page.onCoverError({ currentTarget: { dataset: { index: 0 } } });
   assert.equal(page.data.themes[0].coverFailed, true);
 
+  page.openH5({ currentTarget: { dataset: { path: page.data.themes[0].path } } });
+  const themeNavs = wx.calls.filter((c) => c.type === "navigateTo");
+  assert.equal(themeNavs[0].url, "/pages/webview/index?path=%2Fdiscover%3Ftheme%3Dfrench");
+
   page.openH5({ currentTarget: { dataset: { path: "/director" } } });
   page.openH5({ currentTarget: { dataset: { path: "/director" } } });
-  const navCalls = wx.calls.filter((c) => c.type === "navigateTo");
+  const navCalls = wx.calls.filter(
+    (c) => c.type === "navigateTo" && c.url === "/pages/webview/index?path=%2Fdirector"
+  );
   assert.equal(navCalls.length, 1);
-  assert.equal(navCalls[0].url, "/pages/webview/index?path=%2Fdirector");
 
   page.goMessages();
   assert.ok(wx.calls.some((c) => c.type === "switchTab" && c.url === "/pages/messages/index"));

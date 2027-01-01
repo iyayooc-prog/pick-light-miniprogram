@@ -103,7 +103,7 @@ tabBar（原生）
 | B-06 细粒度接口限流 | `utils/nav.js` 导航防连点（同目标 600ms 内重复点击拦截，失败记录日志并 toast）；订阅与登录按钮沿用 busy 状态防重复提交 |
 | C-01 CI 流水线 | `.github/workflows/ci.yml`：push/PR 自动执行 `node --test tests/*.test.js` |
 | C-03 原生数据接口 | `utils/api.js` + 「我的 → 我的数据」调用主仓 `GET /api/mini/overview`（Bearer，401 重试一次），五格统计（含 AI 写真任务与北极星完成套组）与最近预约/工单 |
-| 主题目录对齐 | `data/themes.js` 的主题 ID、标题与副标题对齐主仓 `client/src/data/studioData.ts`（含 `men-work` 与 `coverImage: theme-men.jpg` 映射），首页快捷入口与 AI 写真套组流程文案同步新版 |
+| 主题目录对齐 | `data/themes.js` 的主题 ID、标题与副标题对齐主仓 `client/src/data/studioData.ts`（含 `men-work` 与 `coverImage: theme-men.jpg` 映射），主题卡深链 `/discover?theme=<id>` 直达对应主题，首页快捷入口与 AI 写真套组流程文案同步新版 |
 | 配置单一来源 | `utils/remote-config.js` 启动/打开 WebView 时请求主仓 `GET /api/mini/config`，自动对齐 `H5_BASE_URL`（主仓 `PUBLIC_SITE_URL`）与 `SUBSCRIBE_TEMPLATES[].id`（主仓 `WECHAT_MINI_TMPL_*`），缓存 6 小时；请求失败或字段为空时回退 `config.js` 本地占位 |
 
 ## 功能页能力对齐（微信 WebView 限制处理）

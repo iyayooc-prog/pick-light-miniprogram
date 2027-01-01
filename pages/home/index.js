@@ -28,6 +28,7 @@ Page({
     this.setData({
       themes: themes.map((t) => ({
         ...t,
+        path: `/discover?theme=${encodeURIComponent(t.id)}`,
         cover: `${base}/images/${t.coverImage || `theme-${t.id}.jpg`}`,
         coverFailed: false,
       })),
