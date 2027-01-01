@@ -49,6 +49,16 @@
           <text class="stat-label">已公开配方</text>
         </view>
       </view>
+      <view class="stat-row">
+        <view class="stat-card" data-path="/archive" bindtap="openH5">
+          <text class="stat-num">{{overview.counts.completedSets}}</text>
+          <text class="stat-label">完成套组</text>
+        </view>
+        <view class="stat-card" data-path="/preview" bindtap="openH5">
+          <text class="stat-num">{{overview.counts.jobsTotal}}</text>
+          <text class="stat-label">AI 写真任务</text>
+        </view>
+      </view>
       <view wx:if="{{overview.recentOrders.length > 0}}" class="overview-list">
         <view class="overview-row" wx:for="{{overview.recentOrders}}" wx:key="id" data-path="/archive" bindtap="openH5">
           <view class="overview-main">
@@ -68,7 +78,7 @@
         </view>
       </view>
       <view class="overview-foot">
-        <text>共 {{overview.counts.ordersTotal}} 笔预约 · {{overview.counts.ticketsTotal}} 条工单 · 点击记录可查看详情</text>
+        <text>共 {{overview.counts.ordersTotal}} 笔预约 · {{overview.counts.ticketsTotal}} 条工单 · {{overview.counts.completedSets}} 个完成套组 · 点击记录可查看详情</text>
       </view>
     </block>
   </view>
@@ -76,7 +86,7 @@
   <view class="group">
     <view class="group-title">我的内容</view>
     <view class="row" data-path="/archive" bindtap="openH5">
-      <text class="row-label">暗房相册与 AI 成片</text>
+      <text class="row-label">暗房相册与 AI 写真套组</text>
       <text class="row-arrow">›</text>
     </view>
     <view class="row" data-path="/archive" bindtap="openH5">

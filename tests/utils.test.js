@@ -164,3 +164,10 @@ test("api.fetchMiniOverview loads overview with bearer token and retries once on
   assert.equal(res2.ok, false);
   assert.equal(res2.reason, "not_logged_in");
 });
+
+test("sample overview counts align with the North Star portrait set fields", () => {
+  const api = require("../utils/api.js");
+  assert.equal(api.SAMPLE_OVERVIEW_COUNTS.setsTotal, 0);
+  assert.equal(api.SAMPLE_OVERVIEW_COUNTS.completedSets, 0);
+  assert.equal(api.SAMPLE_OVERVIEW_COUNTS.jobsTotal, 0);
+});

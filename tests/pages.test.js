@@ -69,6 +69,13 @@ test("home page: theme covers fallback on error, duplicate taps throttled", () =
   assert.equal(page.data.themes.length, 8);
   assert.equal(page.data.themes[0].cover, "http://127.0.0.1:3000/images/theme-french.jpg");
   assert.equal(page.data.themes[0].coverFailed, false);
+  // Theme ids and cover filenames must match the H5 studio catalog.
+  const expectedIds = ["french", "chinese", "men-work", "couple", "night", "coast", "garden", "work"];
+  assert.deepEqual(page.data.themes.map((t) => t.id), expectedIds);
+  const menWork = page.data.themes.find((t) => t.id === "men-work");
+  assert.equal(menWork.cover, "http://127.0.0.1:3000/images/theme-men.jpg");
+  const aiEntry = page.data.quickEntries.find((e) => e.key === "preview");
+  assert.ok(aiEntry.desc.includes("先验像"));
 
   page.onCoverError({ currentTarget: { dataset: { index: 0 } } });
   assert.equal(page.data.themes[0].coverFailed, true);

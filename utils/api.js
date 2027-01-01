@@ -6,6 +6,8 @@ const SAMPLE_OVERVIEW_COUNTS = {
   ticketsTotal: 0,
   ticketsActive: 0,
   jobsTotal: 0,
+  setsTotal: 0,
+  completedSets: 0,
   showcasesApproved: 0,
 };
 

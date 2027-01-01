@@ -9,7 +9,7 @@
     </view>
     <view class="hero-cta" data-path="/director" bindtap="openH5">
       <text class="hero-cta-title">开始一次 AI 写真</text>
-      <text class="hero-cta-desc">拍摄导演 · 光影方案 · AI 四镜生成</text>
+      <text class="hero-cta-desc">拍摄导演 · 光影方案 · 先试拍封面验像再扩套组</text>
     </view>
   </view>
 
