@@ -1,6 +1,7 @@
 const config = require("../../config.js");
 const { getBaseUrl, ensureSessionToken } = require("../../utils/auth.js");
 const diagnostics = require("../../utils/diagnostics.js");
+const remoteConfig = require("../../utils/remote-config.js");
 
 const ROUTE_TITLES = {
   "/": "拾光照相馆",
@@ -82,27 +83,37 @@ Page({
   startLoad() {
     this.setData({ url: "", resolving: true, loadError: false });
     this._settled = false;
-    const finish = (token) => {
-      if (this._settled) return;
-      this._settled = true;
-      if (this._timer) {
-        clearTimeout(this._timer);
-        this._timer = null;
+    const startBridge = () => {
+      // Re-read the base URL after remote config sync (server env is the source of truth).
+      this.baseUrl = getBaseUrl();
+      const finish = (token) => {
+        if (this._settled) return;
+        this._settled = true;
+        if (this._timer) {
+          clearTimeout(this._timer);
+          this._timer = null;
+        }
+        this.setData({
+          url: buildH5Url(this.baseUrl, this.entryPath, token),
+          resolving: false,
+          loadError: false,
+        });
+      };
+      // 登录桥整体 6 秒兜底：复用本地会话或 wx.login 换 token；失败时匿名加载 H5
+      if (config.ENABLE_WECHAT_LOGIN_BRIDGE === false) {
+        this._timer = setTimeout(() => finish(null), 0);
+        return;
       }
-      this.setData({
-        url: buildH5Url(this.baseUrl, this.entryPath, token),
-        resolving: false,
-        loadError: false,
-      });
+      ensureSessionToken({ timeoutMs: 6000 })
+        .then((token) => finish(token || null))
+        .catch(() => finish(null));
     };
-    // 登录桥整体 6 秒兜底：复用本地会话或 wx.login 换 token；失败时匿名加载 H5
-    if (config.ENABLE_WECHAT_LOGIN_BRIDGE === false) {
-      this._timer = setTimeout(() => finish(null), 0);
-      return;
-    }
-    ensureSessionToken({ timeoutMs: 6000 })
-      .then((token) => finish(token || null))
-      .catch(() => finish(null));
+    // Sync H5 base URL / template IDs from the server first; fall back locally on
+    // timeout or failure so first paint is never blocked for long.
+    Promise.race([
+      remoteConfig.refreshRemoteConfig(),
+      new Promise((resolve) => setTimeout(() => resolve(null), 2500)),
+    ]).then(startBridge, startBridge);
   },
 
   onWebViewLoad() {

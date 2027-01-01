@@ -1,11 +1,14 @@
 const diagnostics = require("./utils/diagnostics.js");
+const remoteConfig = require("./utils/remote-config.js");
 
 App({
   globalData: {
     h5BaseUrl: "",
   },
   onLaunch() {
-    // 实际环境区分在 page 内读取 config.js（开发/生产），此处仅保留全局容器。
+    // Prefetch server-synced public config (H5 base URL + subscribe template IDs)
+    // so native pages and web-view open with values aligned to the server env.
+    remoteConfig.refreshRemoteConfig();
   },
   onError(error) {
     diagnostics.logEvent("app_error", error);

@@ -1,6 +1,7 @@
 const subscribe = require("../../utils/subscribe.js");
 const diagnostics = require("../../utils/diagnostics.js");
 const nav = require("../../utils/nav.js");
+const remoteConfig = require("../../utils/remote-config.js");
 
 Page({
   data: {
@@ -13,6 +14,8 @@ Page({
 
   onLoad() {
     this.refreshTemplates();
+    // Align template IDs / H5 base URL with the server env (best-effort, silent fallback).
+    remoteConfig.refreshRemoteConfig().then(() => this.refreshTemplates());
   },
 
   onShow() {

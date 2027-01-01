@@ -95,7 +95,7 @@ tabBar（原生）
 
 | 主仓第二轮 | 小程序仓等价实现 |
 |---|---|
-| B-03 MySQL 迁移实库验证 | 新增零依赖自动化验证 `npm test`（`node --test tests/*.test.js`）共 **16 个用例**，mock `wx` 运行时实跑：配置占位检查、`project.config.json` 占位 AppID、`app.json` 页面/tabBar 与四件套文件完整性、`utils/{auth,subscribe,diagnostics,nav,config-check}`、4 个页面生命周期与分享/白名单/匿名降级、`app.js` 全局错误捕获；无需微信开发者工具或依赖安装 |
+| B-03 MySQL 迁移实库验证 | 新增零依赖自动化验证 `npm test`（`node --test tests/*.test.js`）共 **19 个用例**，mock `wx` 运行时实跑：配置占位检查、`project.config.json` 占位 AppID、`app.json` 页面/tabBar 与四件套文件完整性、`utils/{auth,subscribe,diagnostics,nav,config-check}`、4 个页面生命周期与分享/白名单/匿名降级、`app.js` 全局错误捕获；无需微信开发者工具或依赖安装 |
 | B-01 管理员审计日志 | `utils/diagnostics.js` 本地环形诊断日志（最近 30 条）：记录登录成功/失败、订阅失败、webview 加载/失败、导航失败、未捕获异常；写入前脱敏 `token=` / `code=` / `Bearer`，不保存 openid 或消息内容；`app.js` 注册 `onError` / `onUnhandledRejection`；「我的」页显示条数、最近一条并可清空 |
 | B-02 工单多条对话流 | 不适用：工单对话仍在 H5 工单页完成，原生页跳转 web-view 承载 |
 | B-04 统一加载/错误态 | 首页主题封面 `binderror` 失败切换渐变占位；消息页订阅失败内联错误条 + 「重试 / 知道了」；我的页登录失败内联错误 + 「重试登录」；web-view 保留加载态与失败兜底 |
@@ -104,6 +104,7 @@ tabBar（原生）
 | C-01 CI 流水线 | `.github/workflows/ci.yml`：push/PR 自动执行 `node --test tests/*.test.js` |
 | C-03 原生数据接口 | `utils/api.js` + 「我的 → 我的数据」调用主仓 `GET /api/mini/overview`（Bearer，401 重试一次），五格统计（含 AI 写真任务与北极星完成套组）与最近预约/工单 |
 | 主题目录对齐 | `data/themes.js` 的主题 ID、标题与副标题对齐主仓 `client/src/data/studioData.ts`（含 `men-work` 与 `coverImage: theme-men.jpg` 映射），首页快捷入口与 AI 写真套组流程文案同步新版 |
+| 配置单一来源 | `utils/remote-config.js` 启动/打开 WebView 时请求主仓 `GET /api/mini/config`，自动对齐 `H5_BASE_URL`（主仓 `PUBLIC_SITE_URL`）与 `SUBSCRIBE_TEMPLATES[].id`（主仓 `WECHAT_MINI_TMPL_*`），缓存 6 小时；请求失败或字段为空时回退 `config.js` 本地占位 |
 
 ## 功能页能力对齐（微信 WebView 限制处理）
 

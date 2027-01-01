@@ -1,7 +1,8 @@
-const config = require("../config.js");
+const remoteConfig = require("./remote-config.js");
 
 function listTemplates() {
-  return Array.isArray(config.SUBSCRIBE_TEMPLATES) ? config.SUBSCRIBE_TEMPLATES : [];
+  // Server-synced template IDs override local placeholders per key.
+  return remoteConfig.getEffectiveTemplates();
 }
 
 function isConfigured(tpl) {

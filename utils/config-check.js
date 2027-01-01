@@ -3,6 +3,7 @@
  * Reports which operator settings are placeholders or missing without exposing secrets.
  */
 const config = require("../config.js");
+const remoteConfig = require("./remote-config.js");
 
 const PLACEHOLDER_HOST = "studio.example.cn";
 const PLACEHOLDER_APPID = /^wx0+$/;
@@ -31,7 +32,7 @@ function checkConfig(env) {
       value: base || "未配置",
       hint: isDevelop
         ? "开发版使用 DEV_H5_BASE_URL（联调时请在开发者工具勾选不校验合法域名）"
-        : "正式版 H5_BASE_URL 必须为已备案的 HTTPS 域名，替换 config.js 中的示例地址",
+        : "正式版 H5_BASE_URL 必须为已备案的 HTTPS 域名（推荐在主仓配置 PUBLIC_SITE_URL，运行时会自动同步；config.js 仅作回退）",
     },
     {
       key: "appid",
@@ -63,7 +64,7 @@ function checkConfig(env) {
       ok: configuredTemplates.length > 0,
       required: false,
       value: `${configuredTemplates.length}/${templates.length} 已配置`,
-      hint: "在微信公众平台申请模板后填入 config.js 的 SUBSCRIBE_TEMPLATES，并同步配置服务端 WECHAT_MINI_TMPL_*",
+      hint: "在主仓 .env / render.yaml 配置 WECHAT_MINI_TMPL_*（运行时自动同步），或填 config.js 的 SUBSCRIBE_TEMPLATES 作为回退",
     },
     {
       key: "login_bridge",
@@ -85,12 +86,12 @@ function checkConfig(env) {
 function getRuntimeConfigSummary(runtimeInfo) {
   const info = runtimeInfo || {};
   const envVersion = info.envVersion || "release";
-  const baseUrl = info.baseUrl || (envVersion === "develop" ? config.DEV_H5_BASE_URL : config.H5_BASE_URL);
+  const baseUrl = info.baseUrl || remoteConfig.getEffectiveH5BaseUrl();
   return checkConfig({
     envVersion,
     baseUrl,
     appId: info.appId || "",
-    templates: config.SUBSCRIBE_TEMPLATES,
+    templates: remoteConfig.getEffectiveTemplates(),
     allowedPaths: config.ALLOWED_PATHS,
     shareImagePath: config.SHARE_IMAGE_PATH,
     loginBridgeEnabled: config.ENABLE_WECHAT_LOGIN_BRIDGE !== false,

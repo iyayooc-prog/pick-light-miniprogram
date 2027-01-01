@@ -1,21 +1,11 @@
-const config = require("../config.js");
 const diagnostics = require("./diagnostics.js");
+const remoteConfig = require("./remote-config.js");
 
 const TOKEN_KEY = "pl_session_token";
 
-function stripTrailingSlash(url) {
-  return String(url || "").replace(/\/$/, "");
-}
-
-/** Resolve H5 base URL by mini program envVersion + config.js. */
+/** Resolve H5 base URL: server-synced value first, config.js fallback. */
 function getBaseUrl() {
-  let envVersion = "release";
-  try {
-    envVersion = wx.getAccountInfoSync().miniProgram.envVersion || "release";
-  } catch (e) {
-    envVersion = "release";
-  }
-  return stripTrailingSlash(envVersion === "develop" ? config.DEV_H5_BASE_URL : config.H5_BASE_URL);
+  return remoteConfig.getEffectiveH5BaseUrl();
 }
 
 function decodeTokenExpMs(token) {
