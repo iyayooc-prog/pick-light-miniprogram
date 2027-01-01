@@ -5,11 +5,11 @@ const remoteConfig = require("../../utils/remote-config.js");
 
 const ROUTE_TITLES = {
   "/": "拾光照相馆",
-  "/discover": "主题发现",
+  "/discover": "发现光影",
   "/gallery": "灵感成片",
-  "/director": "拍摄导演助手",
-  "/studio": "试光影工作台",
-  "/preview": "影调与 AI 写真",
+  "/director": "AI 拍摄导演",
+  "/studio": "暗房 · 光影精调",
+  "/preview": "影调预览",
   "/archive": "我的暗房相册",
   "/legal/privacy": "隐私政策",
   "/legal/terms": "用户协议",

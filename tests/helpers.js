@@ -42,7 +42,9 @@ function createWxMock(overrides) {
               recentTickets: [
                 { id: "t1", ticketNo: "ST-20261228-AB12", subject: "档期调整", status: "in_progress", hasReply: true, updatedAt: "2026-12-28T00:00:00.000Z" },
               ],
-              recentJobs: [],
+              recentJobs: [
+                { id: "j1", shotTitle: "封面", status: "completed", createdAt: "2026-12-28T00:00:00.000Z", setId: "set-1" },
+              ],
             },
           });
         } else {

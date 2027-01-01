@@ -27,6 +27,14 @@ const TICKET_STATUS_TEXT = {
   closed: "已关闭",
 };
 
+const JOB_STATUS_TEXT = {
+  created: "排队中",
+  generating_cover: "生成中",
+  completed: "已完成",
+  failed: "失败",
+  canceled: "已取消",
+};
+
 function decorateOverview(data) {
   const out = Object.assign({}, data);
   out.recentOrders = (data.recentOrders || []).map((o) =>
@@ -34,6 +42,12 @@ function decorateOverview(data) {
   );
   out.recentTickets = (data.recentTickets || []).map((t) =>
     Object.assign({}, t, { statusText: TICKET_STATUS_TEXT[t.status] || t.status })
+  );
+  out.recentJobs = (data.recentJobs || []).map((j) =>
+    Object.assign({}, j, {
+      statusText: JOB_STATUS_TEXT[j.status] || j.status,
+      createdDate: typeof j.createdAt === "string" ? j.createdAt.slice(0, 10) : "",
+    })
   );
   return out;
 }

@@ -25,12 +25,12 @@ test("webview page: wx.login bridge injects hash token, whitelists paths, syncs 
 
   // route title updates from H5 bridge message
   page.onWebViewMessage({ detail: { data: [{ type: "picklight:navigate", path: "/studio" }] } });
-  assert.ok(wx.calls.some((c) => c.type === "title" && c.title === "试光影工作台"));
+  assert.ok(wx.calls.some((c) => c.type === "title" && c.title === "暗房 · 光影精调"));
 
   // share payload carries current route + cover
   const share = page.onShareAppMessage();
   assert.ok(share.path.includes(encodeURIComponent("/studio")));
-  assert.ok(share.title.includes("试光影工作台"));
+  assert.ok(share.title.includes("暗房 · 光影精调"));
   assert.equal(share.imageUrl, "http://127.0.0.1:3000/images/share-cover.jpg");
   const timeline = page.onShareTimeline();
   assert.ok(timeline.query.includes(encodeURIComponent("/studio")));
@@ -146,6 +146,8 @@ test("mine page: login success/failure states, config self-check and diagnostics
   assert.equal(page.data.overview.counts.ordersActive, 1);
   assert.equal(page.data.overview.recentOrders[0].statusText, "已确认");
   assert.equal(page.data.overview.recentTickets[0].statusText, "处理中");
+  assert.equal(page.data.overview.recentJobs[0].statusText, "已完成");
+  assert.equal(page.data.overview.recentJobs[0].createdDate, "2026-12-28");
   assert.equal(page.data.overviewError, "");
   assert.equal(page.data.unreadReplyCount, 2);
   assert.ok(wx.calls.some((c) => c.type === "setTabBarBadge" && c.index === 2 && c.text === "2"));
