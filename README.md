@@ -65,14 +65,15 @@ tabBar（原生）
 
 ## 订阅消息（一次性订阅）
 
-1. 在微信公众平台 → 功能 → 订阅消息 → 申请模板（建议 3 个：预约进度、AI 出片完成、售后回复），把模板 ID 填入 `config.js` 的 `SUBSCRIBE_TEMPLATES[].id`。
-2. 主仓 `.env` 同步填写 `WECHAT_MINI_TMPL_ORDER_STATUS`、`WECHAT_MINI_TMPL_AI_COMPLETE`、`WECHAT_MINI_TMPL_SUPPORT_REPLY`（可选 `WECHAT_MINI_STATE=formal|trial|developer`）。
-3. 用户在原生「消息」页点击订阅 → `wx.requestSubscribeMessage` 授权 → 对应业务节点触发时，主仓 `server/_core/wechatMiniNotify.ts` 调 `cgi-bin/message/subscribe/send` 下发：
+1. 在微信公众平台 → 功能 → 订阅消息 → 申请模板（5 个：预约进度、单张出片、售后回复、首镜「像我」确认、套组完成）。主仓 `.env` 填写 `WECHAT_MINI_TMPL_ORDER_STATUS`、`WECHAT_MINI_TMPL_AI_COMPLETE`、`WECHAT_MINI_TMPL_SUPPORT_REPLY`、`WECHAT_MINI_TMPL_IDENTITY_APPROVED`、`WECHAT_MINI_TMPL_SET_COMPLETE`（可选 `WECHAT_MINI_STATE=formal|trial|developer`），模板 ID 由 `GET /api/mini/config` 运行时同步，`config.js` 的 `SUBSCRIBE_TEMPLATES[].id` 仅作离线回退。
+2. 用户在原生「消息」页点击订阅 → `wx.requestSubscribeMessage` 授权 → 对应业务节点触发时，主仓 `server/_core/wechatMiniNotify.ts` 调 `cgi-bin/message/subscribe/send` 下发：
    - 后台推进预约单状态 → 订单归属人（仅小程序来源用户）
-   - AI 异步出片完成 → 发起任务用户
+   - 独立单张 AI 出片完成（任务不属于任何套组）→ 发起任务用户；套组内单张不再逐张发送
    - 后台回复/解决/关闭工单 → 工单归属人
-4. 模板字段默认按 `thing1 / phrase2 / time3` 组装；若申请的模板字段不同，改 `wechatMiniNotify.ts` 中的 `build*TemplateData` 即可。未配置模板或用户非小程序来源时静默跳过，不影响主流程。
-5. 一次性订阅每次授权接收 1 条对应模板通知；用户可在消息页重新订阅。
+   - 首镜确认「像我」→ 套组归属人（每个套组一次）
+   - 完成套组（认可「像我」且保存/下载成片）→ 套组归属人（每个套组一次）
+3. 模板字段默认按 `thing1 / phrase2 / time3`（套组完成为 `thing1 / thing2 / time3`）组装；若申请的模板字段不同，改 `wechatMiniNotify.ts` 中的 `build*TemplateData` 即可。未配置模板或用户非小程序来源时静默跳过，不影响主流程。
+4. 一次性订阅每次授权接收 1 条对应模板通知；用户可在消息页重新订阅。
 
 ## 登录桥（wx.login → 第一方会话 token）
 

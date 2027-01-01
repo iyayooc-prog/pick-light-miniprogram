@@ -13,7 +13,13 @@ function getConfig() {
 
 const CACHE_KEY = "pl_remote_config";
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000;
-const TEMPLATE_KEYS = ["order_status", "ai_complete", "support_reply"];
+const TEMPLATE_KEYS = [
+  "order_status",
+  "ai_complete",
+  "support_reply",
+  "identity_approved",
+  "set_complete",
+];
 
 function stripTrailingSlash(url) {
   return String(url || "").replace(/\/$/, "");

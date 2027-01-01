@@ -10,7 +10,7 @@ test("config.js exposes placeholder-only operator settings", () => {
   assert.ok(config.ALLOWED_PATHS.includes("/legal/privacy"));
   assert.ok(!config.ALLOWED_PATHS.includes("/admin"), "admin must never be a mini-program entry");
   assert.equal(config.SHARE_IMAGE_PATH, "/images/share-cover.jpg");
-  assert.equal(config.SUBSCRIBE_TEMPLATES.length, 3);
+  assert.equal(config.SUBSCRIBE_TEMPLATES.length, 5);
   for (const tpl of config.SUBSCRIBE_TEMPLATES) {
     assert.equal(tpl.id, "", "template ids must stay placeholders in repo");
     assert.ok(tpl.key && tpl.title && tpl.desc);

@@ -23,22 +23,36 @@ test("remote config syncs H5 base URL and subscribe template IDs from the server
   const wx = setWx(
     configWx({
       h5BaseUrl: "https://studio.picklight.cn/",
-      subscribeTemplates: { order_status: "tpl-order", ai_complete: "tpl-ai", support_reply: "" },
+      subscribeTemplates: {
+        order_status: "tpl-order",
+        ai_complete: "tpl-ai",
+        support_reply: "",
+        identity_approved: "tpl-identity",
+        set_complete: "tpl-set",
+      },
     })
   );
   const remoteConfig = freshRequire("utils/remote-config.js");
   const synced = await remoteConfig.refreshRemoteConfig();
   assert.deepEqual(synced, {
     h5BaseUrl: "https://studio.picklight.cn",
-    subscribeTemplates: { order_status: "tpl-order", ai_complete: "tpl-ai" },
+    subscribeTemplates: {
+      order_status: "tpl-order",
+      ai_complete: "tpl-ai",
+      identity_approved: "tpl-identity",
+      set_complete: "tpl-set",
+    },
   });
 
   // Remote H5 URL wins over the local develop fallback (127.0.0.1:3000).
   assert.equal(remoteConfig.getEffectiveH5BaseUrl(), "https://studio.picklight.cn");
   const templates = remoteConfig.getEffectiveTemplates();
+  assert.equal(templates.length, 5);
   assert.equal(templates.find((t) => t.key === "order_status").id, "tpl-order");
   assert.equal(templates.find((t) => t.key === "ai_complete").id, "tpl-ai");
   assert.equal(templates.find((t) => t.key === "support_reply").id, "");
+  assert.equal(templates.find((t) => t.key === "identity_approved").id, "tpl-identity");
+  assert.equal(templates.find((t) => t.key === "set_complete").id, "tpl-set");
 
   // auth.getBaseUrl() and subscribe.listTemplates() consume the synced values.
   const auth = freshRequire("utils/auth.js");
